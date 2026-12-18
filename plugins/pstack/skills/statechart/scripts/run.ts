@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import { type ChildProcess, execFile, type ExecFileException, spawn } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -64,8 +64,11 @@ export function* fileLines(file: string) {
   }
 }
 
-const TLC_TOOL =
-  "http:tla2tools[url=https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar,checksum=sha256:936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88]@1.7.4";
+const TLC_JAR = {
+  version: "1.7.4",
+  url: "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
+  sha256: "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+};
 const JAVA_TOOL = "java@temurin-25";
 export const PINNED_FLAGS = ["-workers", "1", "-fp", "0", "-lncheck", "final"];
 
@@ -190,26 +193,49 @@ const runToFiles = (
     });
   });
 
-async function findTlc(cwd: string) {
-  const { TLA2TOOLS, JAVA } = process.env;
-  if (TLA2TOOLS) return { jar: TLA2TOOLS, java: JAVA || "java" };
+async function cachedTlcJar() {
+  const dir = path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "statechart");
+  const jar = path.join(dir, `tla2tools-${TLC_JAR.version}.jar`);
+  if (fs.existsSync(jar)) return jar;
+  fs.mkdirSync(dir, { recursive: true });
+  const part = `${jar}.${process.pid}.part`;
+  try {
+    const r = await runChild("curl", ["-fsSL", "-o", part, TLC_JAR.url], { cwd: dir, env: process.env });
+    if (r.status !== 0)
+      throw new Error(`curl ${TLC_JAR.url} failed: ${r.error?.message ?? r.stderr.trim()}`);
+    const sha256 = createHash("sha256").update(fs.readFileSync(part)).digest("hex");
+    if (sha256 !== TLC_JAR.sha256)
+      throw new Error(`${TLC_JAR.url} has SHA-256 ${sha256}, not ${TLC_JAR.sha256}`);
+    fs.renameSync(part, jar);
+  } finally {
+    fs.rmSync(part, { force: true });
+  }
+  return jar;
+}
+
+async function findJava(cwd: string) {
   const mise = (...args: string[]) =>
     runChild("mise", args, { cwd, env: { ...process.env, MISE_CEILING_PATHS: cwd } });
-  const where = () =>
-    Promise.all([mise("where", TLC_TOOL), mise("which", "java", "--tool", JAVA_TOOL)]);
-  let found = await where();
-  if (found.some((r) => r.status !== 0)) {
-    const r = await mise("install", JAVA_TOOL, TLC_TOOL);
-    if (r.status !== 0)
-      throw new Error(
-        `Cannot find TLC: mise install failed: ${r.error?.message ?? r.stderr.trim()}\nOr set TLA2TOOLS to the path of tla2tools.jar, and JAVA to a java binary (Java 11 or later).`,
-      );
-    found = await where();
+  let found = await mise("which", "java", "--tool", JAVA_TOOL);
+  if (found.status !== 0 && !found.error && (await mise("install", JAVA_TOOL)).status === 0)
+    found = await mise("which", "java", "--tool", JAVA_TOOL);
+  if (found.status === 0) return found.stdout.trim();
+  if ((await runChild("java", ["-version"], { cwd, env: process.env })).status === 0) return "java";
+  throw new Error("no java on PATH, and mise has none");
+}
+
+async function findTlc(cwd: string) {
+  const { TLA2TOOLS, JAVA } = process.env;
+  try {
+    return {
+      jar: TLA2TOOLS || (await cachedTlcJar()),
+      java: JAVA || (await findJava(cwd)),
+    };
+  } catch (error) {
+    throw new Error(
+      `Cannot find TLC: ${messageOf(error)}\nOr set TLA2TOOLS to the path of tla2tools.jar, and JAVA to a java binary (Java 11 or later).`,
+    );
   }
-  return {
-    jar: path.join(found[0].stdout.trim(), "tla2tools.jar"),
-    java: JAVA || found[1].stdout.trim(),
-  };
 }
 
 const exitClass = (status: number | null): 0 | 1 | 2 =>
