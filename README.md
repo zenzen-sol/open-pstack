@@ -22,7 +22,7 @@ Compared with Lauren's pstack, Open Pstack adds:
 - **Models from other providers.** Claude Code and Codex hand work to other providers' models through each provider's own command-line tool, started by one [runner](plugins/pstack/skills/poteto-mode/references/provider-dispatch.md). The runner supports nine providers. Claude, Codex and Grok run lanes that read or write files. Devin, DeepSeek Harness, Antigravity, OpenCode, Amp and Cursor CLI run read-only lanes. The model catalog's [routes table](plugins/pstack/skills/poteto-mode/references/model-catalog.md#routes) lists how each one starts. A Grok parent runs `inherit-parent` and `auto` with `spawn_subagent`, and every explicit descriptor, including Grok models, through the runner with `--parent grok`. Each run leaves a receipt with the exact model flags and, where the provider reports it, the model that answered. Every provider except Claude and Codex gets only an allowlisted environment. A Claude lane that writes files runs in Claude Code's Bash sandbox, with writes to the shared Git directory denied. A model that cannot run fails visibly; the runner never switches to a weaker model.
 - **Runs inside T3 Code.** In [T3 Code](plugins/pstack/skills/poteto-mode/references/provider-dispatch.md#t3-host), pstack keeps each role's model and effort. T3 starts each lane whose provider it offers, and the runner starts the rest.
 - **A checked model sheet.** [`setup-pstack`](plugins/pstack/skills/setup-pstack/SKILL.md) records each role as `provider:model@effort`, asks for one effort per model family, and probes each chosen model before it saves anything. A rerun that changes nothing keeps the sheet without asking again.
-- **Host-native defaults.** Each app's [role defaults](plugins/pstack/skills/poteto-mode/references/model-catalog.md#role-defaults) use only its own provider. In Codex, `arena`, `architect` and `interrogate` default to Sol, Astra and Luna; in Claude Code, to Opus and Sonnet; in Grok, to three Grok runs. Fable is never a default. A panel that mixes providers comes only from your own model sheet.
+- **Host-native defaults.** Each app's [role defaults](plugins/pstack/skills/poteto-mode/references/model-catalog.md#role-defaults) use only its own provider. In Codex, `arena` and `interrogate` default to Sol, Astra and Luna; in Claude Code, to Opus and Sonnet; in Grok, to three Grok runs. Fable is never a default. A panel that mixes providers comes only from your own model sheet.
 - **Changes tested where they run.** Before a change merges, the exact candidate is installed in each app it affects and the changed behavior is tested there. The pull request records the result ([AGENTS.md](AGENTS.md)).
 
 ## What pstack does
@@ -45,7 +45,7 @@ pstack does not ask you to trust an agent on day one. It helps the agent leave e
 
 ## Install
 
-You need a current Claude Code or Codex installation. For the default three-model review, install and authenticate the Claude Code, Codex, and Grok command-line tools. [Bun](https://bun.sh) runs the small local tool that starts models outside the app you are using. You can still use the core workflows with fewer models. You need another provider's command-line tool only when your model sheet assigns that provider.
+You need a current Claude Code or Codex installation. [Bun](https://bun.sh) runs the small local tool that starts models outside the app you are using. You can still use the core workflows with fewer models. You need another provider's command-line tool only when your model sheet assigns that provider.
 
 ### Claude Code
 
@@ -68,11 +68,15 @@ codex plugin marketplace add zenzen-sol/open-pstack --ref main
 codex plugin add pstack@open-pstack
 ```
 
-Turn on Codex subagents in `~/.codex/config.toml` so pstack can compare work in parallel:
+Enable native Codex subagents in `~/.codex/config.toml` so pstack can compare work in parallel:
 
 ```toml
-[features]
-multi_agent = true
+[features.multi_agent_v2]
+enabled = true
+
+# Optional: enable the task plan tool
+[tools.update_plan]
+enabled = true
 ```
 
 Start a new Codex task after installation so it can discover the new skills and setting.
@@ -174,7 +178,7 @@ This repository also keeps:
 
 ## Staying close to Lauren's pstack
 
-This fork's 1.21.0-maana.1, based on Open Pstack 1.21.0, tracks pstack 0.15.36 at Cursor commit [`2776ddd2355d6d6c8747d3964600f28daf62f049`](https://github.com/cursor/plugins/commit/2776ddd2355d6d6c8747d3964600f28daf62f049).
+This fork's 1.23.0-maana.1, based on Open Pstack 1.23.0, tracks pstack 0.15.51 at Cursor commit [`aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb).
 
 The two projects have separate version numbers. The pstack version identifies Lauren's upstream content. The Open Pstack version identifies the Claude Code and Codex package built from it.
 
