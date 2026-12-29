@@ -8,11 +8,11 @@ open-pstack tracks [Cursor's pstack](https://github.com/cursor/plugins/tree/main
 | --- | --- |
 | Repository | `https://github.com/cursor/plugins.git` |
 | Path | `pstack/` |
-| Commit | `43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9` |
-| Upstream version | `0.15.50` |
+| Commit | `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb` |
+| Upstream version | `0.15.51` |
 | open-pstack version | `1.23.0-maana.1` |
 
-The table above is the current Cursor sync point. Open Pstack 1.22.0 to 1.23.0 track Cursor pstack 0.15.50 at `43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9`. Open Pstack 1.17.0 to 1.21.0 tracked 0.15.36 at `2776ddd2355d6d6c8747d3964600f28daf62f049`. `README-UPSTREAM.md` preserves the upstream pstack README verbatim. `CHANGES.md` and `NOTICE.md` describe the adaptations and provenance.
+The table above is the current Cursor sync point. This fork's 1.23.0-maana.1 takes 0.15.51 directly from Cursor, ahead of Open Pstack. Open Pstack 1.22.0 to 1.23.0 track Cursor pstack 0.15.50 at `43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9`. Open Pstack 1.17.0 to 1.21.0 tracked 0.15.36 at `2776ddd2355d6d6c8747d3964600f28daf62f049`. `README-UPSTREAM.md` preserves the upstream pstack README verbatim. `CHANGES.md` and `NOTICE.md` describe the adaptations and provenance.
 
 ## Upstream-only exclusions
 
@@ -24,7 +24,7 @@ The table above is the current Cursor sync point. Open Pstack 1.22.0 to 1.23.0 t
 - The expected-runtime column in `70b2dc8`'s `children.tsv` and its expected-runtime stuck test are not applied, and neither are `ce649c0`'s stuck-after runtime and its rule that an owner with no push or trail row by the first tick is stuck. A lane is stuck only on affirmative failure evidence. An owner with no push or trail row at a tick is drift for that owner to record.
 - The Claude manifest does not take the logo field from `efa2a53` because Claude Code has no schema for it. The shared asset is exposed through the Codex manifest instead.
 - Commit `df58112` (pstack 0.15.15) is not applied. It drops Sol from every default, cuts the panels to Opus and Grok, and moves Opus from `max` to `xhigh`. Open Pstack keeps its own model defaults and three-model panels.
-- The `disable-model-invocation: true` lines that `23e4138` puts on `benchmark-checklist` and `principle-explain-the-number`, and that `ab1f702` puts back on `principle-explain-the-number`, are not applied. The same flag, which upstream carried on principle leaves and `figure-it-out` before 0.15.5, stays off as in earlier syncs. Principle leaves keep `user-invocable: false`, and `figure-it-out` and `benchmark-checklist` stay model-invocable because poteto-mode routes to them by name. The typed-only `correct`, `ketchup`, `ketchup-video`, `poteto-help`, `in-your-own-words`, `sharpen`, `statechart`, and `reframe` keep the flag.
+- The `disable-model-invocation: true` lines that `23e4138` puts on `benchmark-checklist` and `principle-explain-the-number`, and that `ab1f702` puts back on `principle-explain-the-number`, are not applied. The same flag, which upstream carried on principle leaves and `figure-it-out` before 0.15.5, stays off as in earlier syncs. Principle leaves keep `user-invocable: false`, and `figure-it-out` and `benchmark-checklist` stay model-invocable because poteto-mode routes to them by name. The typed-only `correct`, `ketchup`, `ketchup-video`, `poteto-help`, `in-your-own-words`, `sharpen`, `statechart`, `reframe`, and `no-prose` keep the flag.
 - The Built-in PR tool paragraph from `23e4138` and `00b14f1` is not applied. It describes a Cursor run tool that Claude Code and Codex do not have.
 - The 40-line squash-body cutoff returns in `00b14f1` and stays omitted, as in the 0.15.0 sync.
 - Autopilot-full step 5's trunk-move rule from `23e4138`, and its revision in `ce649c0`, are not applied. The `23e4138` rule merged without another rebase when `git merge-tree` was clean and trunk touched none of the PR's paths or CI paths, and both checks pass when trunk removes an export that the PR's new code imports. `ce649c0` replaces those checks with the owner's judgment: merge when trunk's changes cannot affect the patch, and run the patch's checks on the merge result when trunk changed a caller or a dependency. An owner who misses a dependency still merges an untested tree. Step 5 keeps the rebase at merge prep and sends a trunk move before the merge through the patch ID rule in `playbooks/shipping.md`. `ce649c0`'s lockfile exception and its hold before a third rebase go with the rule.
@@ -48,7 +48,7 @@ The table above is the current Cursor sync point. Open Pstack 1.22.0 to 1.23.0 t
 - `2f87c85`'s fallback chains for a rejected slug and Arena's rule that uses the first slug when the parent's model is unknown are not applied, as for `ab1f702` below. The arena judge stays off the parent's provider.
 - `2f87c85`'s shortened Babysit, Opening a PR and Multi-phase plan are not applied. They fail the landing invariants in `tests/skill-collision-repro.sh`: Babysit's reply command puts placeholder text inside a shell command, Opening a PR's bare `gh pr create` drops `--repo "$base_repo"`, and the short Multi-phase plan drops the fork and stack rules. Multi-phase plan loses only its plan-checker step.
 - The relative "Guide page" links that `2f87c85` puts in `poteto-help` are not applied; the port keeps its GitHub links to the guide.
-- Upstream's 0.15.30 to 0.15.36 manifest bumps in `pstack/plugin.json` and `pstack/.cursor-plugin/plugin.json` from `eb4db2b`, `642289e`, `b1a1298`, `7c7bde7`, `164ced1`, `ab1f702` and `c742dd6`, and the guide edits in `eb4db2b`, `3c0fdb4`, `34b1b7c`, `ab1f702` and `c742dd6`, are not applied, as for the earlier bumps and guide edits above. So are the matching updates to upstream's generated `harness/pstack/claude-code/` tree. The same holds for the 0.15.37 to 0.15.50 manifest bumps, guide edits, harness tree updates and `automations/benny/` edits.
+- Upstream's 0.15.30 to 0.15.36 manifest bumps in `pstack/plugin.json` and `pstack/.cursor-plugin/plugin.json` from `eb4db2b`, `642289e`, `b1a1298`, `7c7bde7`, `164ced1`, `ab1f702` and `c742dd6`, and the guide edits in `eb4db2b`, `3c0fdb4`, `34b1b7c`, `ab1f702` and `c742dd6`, are not applied, as for the earlier bumps and guide edits above. So are the matching updates to upstream's generated `harness/pstack/claude-code/` tree. The same holds for the 0.15.37 to 0.15.51 manifest bumps, guide edits, harness tree updates and `automations/benny/` edits.
 
 ## Local port-patch ledger
 
@@ -83,6 +83,8 @@ The table above is the current Cursor sync point. Open Pstack 1.22.0 to 1.23.0 t
 - **#253 — T3 Code parent**: Cursor has no T3 Code route. The port adds the `T3 host` section to `provider-dispatch.md`: a lane whose provider T3 offers and has enabled goes through `delegate_task`, and any other lane takes the standalone route of the Claude Code or Codex runtime. `codex-tools.md` points to it, and `setup-pstack/SKILL.md` routes its probes and smoke panel the same way at its existing steps. No other skill body changes. Keep these lines during syncs.
 
 - **#281 — Grok parent**: Cursor has no Grok parent. Started from max-metaplanet's PR #282. The port adds `grok` to `PARENTS` with `explicitLaneRoute: "runner"`, so the generated route table has a Grok parent column and the runner accepts `--parent grok`, including a Grok provider. Claude and Codex keep `native` and stay native-only for their own provider. It adds `plugins/pstack/.grok-plugin/plugin.json` and the generated `grok-agents/` directory, a Grok column and a Waits on Grok section in `codex-tools.md`, the Grok rules in `provider-dispatch.md`, and the Grok sheet in `setup-pstack/SKILL.md` at its existing steps. Keep these lines during syncs.
+
+- **Downstream 0.15.51 — judge vendor and rule paths**: `aa9d1df` tells Eval step 5 and `no-prose` to judge with another vendor's model, and `no-prose` to list `.cursor/` rules and skills. This fork's default judge pool holds only the parent's own provider, so both say a model that is not the parent's, from another vendor when `arena cross-judge pool` lists one. `no-prose` names the `.claude/` and `.agents/` paths instead. Drop this entry when Open Pstack takes 0.15.51.
 
 ## Check for changes
 

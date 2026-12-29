@@ -60,7 +60,7 @@ The marketplace install is the normal user path. Direct links are only for testi
 │   ├── .claude-plugin/plugin.json    # Claude Code manifest
 │   ├── .codex-plugin/plugin.json     # Codex manifest (skills: ./skills/)
 │   ├── .grok-plugin/plugin.json      # Grok manifest (skills: ./skills/, agents: ./grok-agents/)
-│   ├── skills/                       # 65 skills shared by Claude Code and Codex
+│   ├── skills/                       # 67 skills shared by Claude Code and Codex
 │   │   ├── poteto-mode/references/{codex-tools,provider-dispatch}.md  # tool + provider routing
 │   │   └── poteto-mode/scripts/      # bun/bash/node tooling: watch-pr, runner, resolve-codex-transcript, worktree-audit.sh
 │   ├── hooks/                        # SessionStart auto-fire: injects the poteto-mode mandate (Claude Code only)
@@ -161,6 +161,7 @@ The table uses the short upstream names. Claude Code exposes each native skill w
 | `/create-formal-verification-skill` | generate a project-local skill that formally verifies a race, invariant, or other property tests rarely reach |
 | `/maintain-formal-verification-skill` | bring a formal verification back in line after the code it covers changed, and say whether each failure is drift or a bug (typed only) |
 | `/statechart` | check a TLA+ model or a Lean 4 proof and draw it as Mermaid, with the shortest path to each rule break or unproven gap (typed only) |
+| `/no-prose` | turn enforceable rules in agent-facing docs into checks, then delete the remaining text that a blinded test shows does not help (typed only) |
 | `/reframe` | learn the expert words for what you are building, then get your description rewritten with them (typed only) |
 | `/deslop` | deslop a diff before commit |
 | `/babysit` | monitor an open PR, fix CI/comments, keep it merge-ready |

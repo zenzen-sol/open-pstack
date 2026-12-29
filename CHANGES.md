@@ -7,6 +7,8 @@ This port applies the Cursor → Claude Code substitutions in skill bodies. Earl
 
 This downstream release takes Open Pstack 1.22.0 and 1.23.0, including the Cursor pstack 0.15.50 sync, and keeps the fork's own changes listed in `DOWNSTREAM.md`. The host-native sheets drop the six retired roles and keep their models and efforts, so no default names Gemini, Antigravity or Fable, and a first run does not ask about `agy writer sandbox`. When setup migrates a sheet without `# defaults: 3`, it lowers `@max` to the effort that the current parent's sheet gives that family, so a migrated family never has two efforts.
 
+**Cursor pstack 0.15.51.** Taken directly from Cursor at `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`, ahead of Open Pstack. `/no-prose` runs only when typed. It turns rules in agent-facing docs into code, types, lints or tests, then tests whether the remaining text helps and deletes what does not. The Eval playbook fixes its pass threshold before the run, adds control tasks and repeat trials, and grades with checks before a judge.
+
 ## 1.21.0-maana.1 rebases the Maana Data fork on Open Pstack 1.21.0
 
 This downstream release takes Open Pstack 1.21.0 and its Cursor pstack 0.15.36 sync, and keeps the fork's own changes listed in `DOWNSTREAM.md`: the direct Cursor check, host-native default roles for each parent, an arena judge that may share the parent's provider, and the refusal of a sheet with no concrete model. The fork's earlier GPT-6 Sol, GPT-5.6 Luna and GPT-5.6 Terra families are dropped in favor of Open Pstack's registered families.

@@ -178,7 +178,7 @@ This repository also keeps:
 
 ## Staying close to Lauren's pstack
 
-This fork's 1.23.0-maana.1, based on Open Pstack 1.23.0, tracks pstack 0.15.50 at Cursor commit [`43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9`](https://github.com/cursor/plugins/commit/43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9).
+This fork's 1.23.0-maana.1, based on Open Pstack 1.23.0, tracks pstack 0.15.51 at Cursor commit [`aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb).
 
 The two projects have separate version numbers. The pstack version identifies Lauren's upstream content. The Open Pstack version identifies the Claude Code and Codex package built from it.
 
