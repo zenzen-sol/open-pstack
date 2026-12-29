@@ -51,6 +51,18 @@ function familyOf(provider: string, model: string): string | null {
 
 const RELEASED_BY_1_15_0 = { count: 20, sha256: "d8308fb54209a852f3be8a44a9057153776036bf72eb55142c9e5faefcca49f8" };
 
+const NINE_ROLES = [
+  "feature, refactoring",
+  "bug-fix",
+  "perf-issue",
+  "hillclimb",
+  "judgment and prose",
+  "arena runners",
+  "arena cross-judge pool",
+  "swarm workers",
+  "interrogate reviewers",
+];
+
 describe("registry data", () => {
   it("keeps every pair released by 1.15.0 in place", () => {
     const released = REGISTRY.releasedPairs.slice(0, RELEASED_BY_1_15_0.count);
@@ -95,10 +107,10 @@ describe("registry data", () => {
     }
   });
 
-  it("keeps the solo code roles, the distinct-model panels, and the MCP roles on inherit-parent per parent", () => {
+  it("keeps the solo code roles, the distinct-model panels, and no retired role per parent", () => {
     const lanes = (parent: Parent, role: string): readonly string[] | undefined =>
       REGISTRY.roleDefaults[parent].roles.find((entry) => entry.role === role)?.lanes;
-    const panels = ["arena runners", "architect runners", "interrogate reviewers"];
+    const panels = ["arena runners", "interrogate reviewers"];
     const expected: Record<Parent, { solo: string; panel: readonly string[]; pool: readonly string[]; efforts: Record<string, string> }> = {
       claude: { solo: "opus", panel: ["opus", "sonnet"], pool: ["opus", "sonnet"], efforts: { opus: "xhigh", sonnet: "high" } },
       codex: { solo: "sol", panel: ["sol", "astra", "luna"], pool: ["sol", "astra", "luna"], efforts: { sol: "max", astra: "high", luna: "high" } },
@@ -111,21 +123,19 @@ describe("registry data", () => {
       }
       for (const role of panels) expect([parent, role, lanes(parent, role)]).toEqual([parent, role, panel]);
       expect([parent, lanes(parent, "arena cross-judge pool")]).toEqual([parent, pool]);
-      for (const role of ["why investigators, synthesizer", "reflect tooling, judgment, divergent, synthesizer"]) {
-        expect([parent, role, lanes(parent, role)]).toEqual([parent, role, ["inherit-parent"]]);
-      }
+      expect([parent, REGISTRY.roleDefaults[parent].roles.map((entry) => entry.role)]).toEqual([parent, NINE_ROLES]);
       expect([parent, REGISTRY.roleDefaults[parent].efforts]).toEqual([parent, efforts]);
     }
   });
 
-  it("keeps the default efforts, the Claude rolling aliases, and ultra on Sol and Astra", () => {
+  it("keeps the default efforts, the Claude rolling aliases, and ultra on Sol, Astra and Terra", () => {
     expect(REGISTRY.families.map((entry) => [entry.name, entry.defaultEffort])).toEqual([
-      ["fable", "max"],
-      ["sol", "max"],
+      ["fable", "medium"],
+      ["sol", "xhigh"],
       ["grok", "xhigh"],
-      ["opus", "max"],
+      ["opus", "high"],
       ["luna", "max"],
-      ["astra", "max"],
+      ["astra", "high"],
       ["sonnet", "max"],
       ["opus-5-5", "max"],
       ["haiku-5-5", "max"],
@@ -138,6 +148,10 @@ describe("registry data", () => {
       ["gemini-3.8-flash", "high"],
       ["composer-2.5", "default"],
       ["gemini-3.7-flash", "high"],
+      ["muse-wonder-full-1.0", "xhigh"],
+      ["terra", "xhigh"],
+      ["gemini-4-neon", "high"],
+      ["gemini-helium", "high"],
     ]);
     expect(REGISTRY.families.filter((entry) => entry.provider === "claude").map((entry) => [entry.name, entry.model]))
       .toEqual([["fable", "fable"], ["opus", "opus"], ["sonnet", "sonnet"], ["opus-5-5", "claude-opus-5-5"], ["haiku-5-5", "claude-haiku-5-5"]]);
@@ -145,8 +159,8 @@ describe("registry data", () => {
       .map((entry) => [entry.name, entry.rolling!.revisionPrefix]))
       .toEqual([["fable", "claude-fable-"], ["opus", "claude-opus-"], ["sonnet", "claude-sonnet-"]]);
     expect(REGISTRY.families.filter((entry) => entry.provider === "codex").map((entry) => [entry.name, entry.model]))
-      .toEqual([["sol", "gpt-6.1-sol"], ["luna", "gpt-6-luna"], ["astra", "gpt-6-astra"]]);
-    expect(REGISTRY.families.filter((entry) => effortsOf(entry).includes("ultra")).map((entry) => entry.name)).toEqual(["sol", "astra"]);
+      .toEqual([["sol", "gpt-6.2-sol"], ["luna", "gpt-6-luna"], ["astra", "gpt-6.3-astra"], ["terra", "gpt-6.1-terra"]]);
+    expect(REGISTRY.families.filter((entry) => effortsOf(entry).includes("ultra")).map((entry) => entry.name)).toEqual(["sol", "astra", "terra"]);
   });
 
   it("keeps family names and (provider, model) pairs unique, and efforts ordered", () => {
@@ -361,11 +375,9 @@ describe("hand-written dispatch and setup rules", () => {
       .flatMap(([, roles]) => roles);
     expect(new Set(writers)).toEqual(new Set(["feature, refactoring", "bug-fix", "perf-issue", "hillclimb"]));
     const rule = section(setup, "### 3. Parse per-family efforts", "### 4. Collect one requested effort per family");
-    expect(rule).toContain("Lanes for these roles write files: `feature, refactoring`, `bug-fix`, `perf-issue`, and `hillclimb`, whose playbooks delegate with `isolated-write`; `hardest tasks`, which takes the hardest code changes; and `arena runners`, `architect runners`, `interrogate reviewers` and `swarm workers`, which write to their own worktrees or output directories.");
-    expect(readFileSync(join(PLUGIN_ROOT, "skills/poteto-mode/SKILL.md"), "utf8")).toContain("the hardest changes read `hardest tasks`");
+    expect(rule).toContain("Lanes for these roles write files: `feature, refactoring`, `bug-fix`, `perf-issue`, and `hillclimb`, whose playbooks delegate with `isolated-write`; and `arena runners`, `interrogate reviewers` and `swarm workers`, which write to their own worktrees or output directories.");
     expect(readFileSync(join(PLUGIN_ROOT, "skills/arena/SKILL.md"), "utf8")).toContain("Give each candidate its own output location (a git worktree");
     expect(readFileSync(join(PLUGIN_ROOT, "skills/swarm/SKILL.md"), "utf8")).toContain("in the worker's own worktree");
-    expect(readFileSync(join(PLUGIN_ROOT, "skills/architect/SKILL.md"), "utf8")).toContain("Take the runners from `architect runners` in the current harness's pstack model sheet, in place of Arena's `arena runners`.");
     expect(rule).toContain("or lists only `isolated-write-full-access` while its setting line from step 2 is missing or says `bounded`. Name the role and the provider, and say why.");
     expect(rule).toContain("The runner refuses that provider's writer lane before launch");
     const kinds = Object.fromEntries(REGISTRY.adapters.map((adapter) => [adapter.id, adapter.launch.supports.join(", ")]));
@@ -389,7 +401,7 @@ describe("hand-written dispatch and setup rules", () => {
     expect(setup).toContain("that family's model stays the kept predecessor for steps 3 to 7: probe it, render it, and write it unchanged.");
     expect(setup).toContain("matching a kept predecessor to its family");
     expect(REGISTRY.families.flatMap((entry) => (entry.predecessors ?? []).map((kept) => `${entry.provider}:${kept.model}`)))
-      .toEqual(expect.arrayContaining(["codex:gpt-5.6-sol", "grok:grok-4.6"]));
+      .toEqual(expect.arrayContaining(["codex:gpt-5.6-sol", "codex:gpt-6.1-sol", "codex:gpt-6-astra", "codex:gpt-6.2-astra", "grok:grok-4.6"]));
   });
 
   it("passes full access only to an opted-in external writer of the named provider, and setup keeps every setting line", () => {
@@ -421,11 +433,9 @@ const REPO_ROOT = join(PLUGIN_ROOT, "../..");
 const ROLE_DEFAULTS = "model-catalog.md#role-defaults";
 const ROLE_POINTERS: Record<string, readonly string[]> = {
   "skills/arena/SKILL.md": ["arena runners", "arena cross-judge pool"],
-  "skills/architect/SKILL.md": ["architect runners"],
-  "skills/how/SKILL.md": ["how explorer", "how explainer"],
   "skills/interrogate/SKILL.md": ["interrogate reviewers"],
   "skills/swarm/SKILL.md": ["swarm workers"],
-  "skills/poteto-mode/SKILL.md": ["feature, refactoring", "bug-fix", "perf-issue", "hillclimb", "hardest tasks", "judgment and prose"],
+  "skills/poteto-mode/SKILL.md": ["feature, refactoring", "bug-fix", "perf-issue", "hillclimb", "judgment and prose", "swarm workers"],
   "skills/poteto-mode/playbooks/bug-fix.md": ["bug-fix"],
   "skills/poteto-mode/playbooks/feature.md": ["feature, refactoring"],
   "skills/poteto-mode/playbooks/hillclimb.md": ["hillclimb"],
@@ -556,12 +566,57 @@ describe("resolveLane", () => {
       .toThrow("effort ultra is not offered for claude:sonnet");
   });
 
-  it("resolves Astra at max by default and passes ultra to Codex", () => {
-    const astra = resolveLane(request({ parent: "claude", provider: "codex", model: "gpt-6-astra" }));
-    expect([astra.family?.name, astra.effort]).toEqual(["astra", "max"]);
-    const ultra = resolveLane(request({ parent: "claude", provider: "codex", model: "gpt-6-astra", effort: "ultra" }));
+  it("resolves Sol at xhigh by default and keeps GPT-6.1 Sol as a predecessor", () => {
+    const sol = resolveLane(request({ parent: "claude", provider: "codex", model: "gpt-6.2-sol", effort: "xhigh" }));
+    expect([sol.family?.name, sol.effort]).toEqual(["sol", "xhigh"]);
+    const kept = resolveLane(request({ parent: "claude", provider: "codex", model: "gpt-6.1-sol", effort: "max" }));
+    expect([kept.family?.name, kept.model, kept.effort]).toEqual(["sol", "gpt-6.1-sol", "max"]);
+  });
+
+  it("resolves Astra at high by default, passes ultra to Codex, and keeps GPT-6 Astra and GPT-6.2 Astra as predecessors", () => {
+    const astra = resolveLane(request({ parent: "claude", provider: "codex", model: "gpt-6.3-astra", effort: "high" }));
+    expect([astra.family?.name, astra.effort]).toEqual(["astra", "high"]);
+    const ultra = resolveLane(request({ parent: "claude", provider: "codex", model: "gpt-6.3-astra", effort: "ultra" }));
     expect(ultra.adapter.launch.argv(ultra, { sharedGitDir: null, providerSidecar: null }))
-      .toEqual(expect.arrayContaining(["gpt-6-astra", 'model_reasoning_effort="ultra"']));
+      .toEqual(expect.arrayContaining(["gpt-6.3-astra", 'model_reasoning_effort="ultra"']));
+    for (const predecessor of ["gpt-6-astra", "gpt-6.2-astra"]) {
+      expect(resolveLane(request({ parent: "claude", provider: "codex", model: predecessor, effort: "ultra" })).family?.name)
+        .toBe("astra");
+    }
+  });
+
+  it("resolves Terra at xhigh by default, passes ultra to Codex, and rejects default", () => {
+    const terra = (effort = "xhigh") => resolveLane(request({ parent: "claude", provider: "codex", model: "gpt-6.1-terra", effort }));
+    expect([terra().family?.name, terra().effort]).toEqual(["terra", "xhigh"]);
+    expect(terra("ultra").adapter.launch.argv(terra("ultra"), { sharedGitDir: null, providerSidecar: null }))
+      .toEqual(expect.arrayContaining(["gpt-6.1-terra", 'model_reasoning_effort="ultra"']));
+    expect(() => terra("default")).toThrow("effort default is not offered for codex:gpt-6.1-terra");
+  });
+
+  it("resolves Muse Wonder Full 1.0 at xhigh by default, passes each listed effort as a flag, and rejects ultra", () => {
+    const muse = (effort = "xhigh") => resolveLane(request({ parent: "claude", provider: "muse", model: "muse-wonder-full-1.0", effort }));
+    const lane = muse();
+    expect([lane.family?.name, lane.family?.label, lane.model, lane.cliModel, lane.effort])
+      .toEqual(["muse-wonder-full-1.0", "Muse Wonder Full 1.0", "muse-wonder-full-1.0", "muse-wonder-full-1.0", "xhigh"]);
+    expect(effortsOf(REGISTRY.families.find((entry) => entry.name === "muse-wonder-full-1.0")!)).toEqual(["low", "medium", "high", "xhigh", "max"]);
+    expect(muse("high").adapter.launch.argv(muse("high"), { sharedGitDir: null, providerSidecar: null }))
+      .toEqual(expect.arrayContaining(["--model", "muse-wonder-full-1.0", "--reasoning-effort", "high"]));
+    expect(() => muse("ultra")).toThrow("effort ultra is not offered for muse:muse-wonder-full-1.0; choose one of: low, medium, high, xhigh, max");
+    expect(resolveLane(request({ parent: "claude", provider: "muse", model: "muse-wonder-1.0", effort: "high" })).family).toBeNull();
+  });
+
+  it("maps each Gemini 4 Neon and Gemini Helium effort to its Antigravity model ID and keeps the descriptor's model for the receipt", () => {
+    for (const model of ["gemini-4-neon", "gemini-helium"]) {
+      const gemini = (effort = "high") => resolveLane(request({ parent: "claude", provider: "agy", model, effort }));
+      expect([gemini().family?.name, gemini().effort]).toEqual([model, "high"]);
+      for (const effort of ["low", "medium", "high", "xhigh"]) {
+        const lane = gemini(effort);
+        expect([lane.model, lane.cliModel]).toEqual([model, `${model}-${effort}`]);
+      }
+      for (const effort of ["max", "default"]) {
+        expect(() => gemini(effort)).toThrow(`effort ${effort} is not offered for agy:${model}; choose one of: low, medium, high, xhigh`);
+      }
+    }
   });
 
   it("maps each Devin effort to its CLI model ID and keeps the descriptor's model for the receipt", () => {
